@@ -1,15 +1,17 @@
 [package]
 name = "nats-webhook-relay"
-version = "0.1.0"
+version = "0.1.3"
 edition = "2021"
 
 [dependencies]
-anyhow = "1.0.89"
-async-nats = "0.37.0"
+anyhow = "1.0.105"
+# Core pub/sub only; aws-lc-rs is the TLS crypto provider shared with reqwest.
+async-nats = { version = "0.53.0", default-features = false, features = ["aws-lc-rs"] }
 dotenvy = "0.15.7"
-env_logger = "0.11.5"
-futures-util = "0.3.31"
-log = { version = "0.4.22", features = ["kv"] }
-reqwest = { version = "0.12.8", features = ["brotli", "deflate", "gzip", "http2", "native-tls-alpn", "rustls-tls"], default-features = false }
-tokio = { version = "1.40.0", features = ["macros", "rt", "rt-multi-thread"] }
-url = "2.5.2"
+env_logger = "0.11.13"
+futures-util = "0.3.34"
+log = { version = "0.4.35", features = ["kv"] }
+# rustls only: no OpenSSL to link or patch.
+reqwest = { version = "0.13.5", features = ["brotli", "deflate", "gzip", "http2", "rustls"], default-features = false }
+tokio = { version = "1.54.2", features = ["macros", "rt", "rt-multi-thread"] }
+url = "2.5.9"
