@@ -6,14 +6,6 @@ target/
 .git/
 .gitignore
 
-# Nix
-*.nix
-flake.nix
-flake.lock
-result
-result-*
-nix/
-
 # CI/CD
 .github/
 
