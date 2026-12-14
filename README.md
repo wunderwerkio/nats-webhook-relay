@@ -70,52 +70,16 @@ Dotenv files (`.env` and `.env.local`) files are loaded automatically.
 
 ## Development
 
-Enter the nix shell via `nix develop` to get a shell with all required
-development tools installed.
+Tooling is managed by [mise](https://mise.jdx.dev) (`mise.toml`); the Rust
+toolchain is pinned in `rust-toolchain.toml`.
 
-Run `cargo build` to build the project directly.
+Run `mise install` to install the toolchain.
+Run `cargo build` to build the project.
 Run `cargo run` to run the project.
 
-Run `nix build` to build the package that is bundled via `flake.nix`.
+## Deployment
 
-## Server use
-
-Add the flake from this repo as an input on your NixOS server.
-
-Import the nix module and configure it:
-
-```nix filename="flake.nix"
-# flake.nix
-{
-    inputs = {
-        # ...
-        nats-webhook-relay.url = "github:wunderwerkio/nats-webhook-relay";
-        nats-webhook-relay.inputs.nixpkgs.follows = "nixpkgs";
-    };
-
-    outputs = {
-        # ...
-    };
-}
-
-```
-
-```nix filename="configuration.nix"
-# configuration.nix
-{ inputs, ...}: {
-    imports = [
-        inputs.nats-webhook-relay.nixosModules.default
-    ];
-
-    services.nats-webhook-relay = {
-        enable = true;
-
-        webhookDestination = "https://my-domain.com/api/cache/webhook";
-        natsAddress = "nats://my-nats";
-        natsUser = "user";
-        natsPassword = "password";
-        natsSubjectPrefix = "cms.cache";
-        natsRelayedSubjectPrefix = "relayed.cache";
-    };
-}
-```
+Run the container image `ghcr.io/wunderwerkio/nats-webhook-relay` (built from
+the `Dockerfile`), e.g. via the Helm chart in `helm/nats-webhook-relay`
+(published as `oci://ghcr.io/wunderwerkio/charts/nats-webhook-relay`).
+Prebuilt binaries are attached to each GitHub release.
