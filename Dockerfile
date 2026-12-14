@@ -1,18 +1,11 @@
 #
 # STAGE 1 - Build.
 #
-FROM rust:1.81-alpine3.20 AS builder
+FROM rust:1.100.1-alpine3.25 AS builder
 
-# Install build dependencies
+# Install build dependencies (C toolchain for aws-lc-sys)
 RUN apk add --no-cache \
     musl-dev \
-    openssl-dev \
-    openssl-libs-static \
-    pkgconfig \
-    ca-certificates \
-    alpine-sdk \
-    perl \
-    make \
     gcc
 
 # Set working directory
@@ -26,10 +19,6 @@ COPY rust-toolchain.toml ./
 COPY src ./src
 
 # Build the application
-# Set environment variables for OpenSSL static linking
-ENV OPENSSL_STATIC=1 \
-    PKG_CONFIG_ALL_STATIC=1 \
-    PKG_CONFIG_ALLOW_CROSS=1
 RUN cargo build --release --locked
 
 
@@ -37,7 +26,7 @@ RUN cargo build --release --locked
 #
 # STAGE 2 - Runtime.
 #
-FROM alpine:3.20
+FROM alpine:3.25
 
 # Install runtime dependencies
 RUN apk add --no-cache \
