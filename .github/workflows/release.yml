@@ -1,12 +1,20 @@
 name: Release
 
 on:
+  # `created` does not fire when a draft is published.
   release:
-    types: [created]
+    types: [published]
+  # Re-attach binaries to an existing release.
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag, e.g. v0.1.3
+        required: true
 
 env:
   CARGO_TERM_COLOR: always
   BIN: nats-webhook-relay
+  TAG: ${{ github.event.release.tag_name || inputs.tag }}
 
 jobs:
   build:
@@ -26,7 +34,17 @@ jobs:
             os: blacksmith-6vcpu-macos-latest
 
     steps:
+      # Attach to an existing release only; never create one.
+      - name: Check release exists
+        run: >-
+          curl -fsS -o /dev/null -H "Authorization: Bearer $GH_TOKEN"
+          "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/releases/tags/$TAG"
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: refs/tags/${{ env.TAG }}
 
       - name: Install Rust toolchain
         uses: dtolnay/rust-toolchain@stable
@@ -37,11 +55,12 @@ jobs:
       - name: Package tarball
         run: |
           tar -C target/release -czf \
-            "$BIN-${{ github.event.release.tag_name }}-${{ matrix.target }}.tar.gz" "$BIN"
+            "$BIN-$TAG-${{ matrix.target }}.tar.gz" "$BIN"
 
       - name: Upload to release
         uses: softprops/action-gh-release@76df9a0d4636bcedaa4271df5a97749b18adabf5 # v3.0.6
         with:
-          files: ${{ env.BIN }}-${{ github.event.release.tag_name }}-${{ matrix.target }}.tar.gz
+          tag_name: ${{ env.TAG }}
+          files: ${{ env.BIN }}-${{ env.TAG }}-${{ matrix.target }}.tar.gz
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
