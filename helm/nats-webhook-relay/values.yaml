@@ -55,6 +55,9 @@ config:
   natsSubjectPrefix: "" # REQUIRED
   natsRelayedSubjectPrefix: "" # REQUIRED
   rustLog: "info"
+  # Optional extra request header, e.g. "x-vercel-protection-bypass".
+  # Its value is read from the secret, key WEBHOOK_HEADER_VALUE.
+  webhookHeaderName: ""
 
 # Secrets configuration
 # Use either existingSecret OR secrets (not both)
@@ -66,3 +69,5 @@ secrets:
   # WARNING: For production, use existingSecret or external secret management
   natsUser: ""
   natsPassword: ""
+  # Value of the config.webhookHeaderName header.
+  webhookHeaderValue: ""

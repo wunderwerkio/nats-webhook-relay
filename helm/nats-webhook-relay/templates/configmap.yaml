@@ -10,3 +10,6 @@ data:
   NATS_SUBJECT_PREFIX: {{ .Values.config.natsSubjectPrefix | quote }}
   NATS_RELAYED_SUBJECT_PREFIX: {{ .Values.config.natsRelayedSubjectPrefix | quote }}
   RUST_LOG: {{ .Values.config.rustLog | quote }}
+  {{- if .Values.config.webhookHeaderName }}
+  WEBHOOK_HEADER_NAME: {{ .Values.config.webhookHeaderName | quote }}
+  {{- end }}

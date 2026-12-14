@@ -58,6 +58,8 @@ Dotenv files (`.env` and `.env.local`) files are loaded automatically.
 |NATS_PASS|Password for NATS server.|`pass`|
 |NATS_SUBJECT_PREFIX|Subject prefix to listen on.|`cms.cache`|
 |NATS_RELAYED_SUBJECT_PREFIX|Rewritten relayed subject prefox to republish the message on.|`relayed.cache`|
+|WEBHOOK_HEADER_NAME|Optional. Extra header sent with each webhook, e.g. an auth token the URL must not carry. Requires `WEBHOOK_HEADER_VALUE`.|`x-vercel-protection-bypass`|
+|WEBHOOK_HEADER_VALUE|Optional. Value of `WEBHOOK_HEADER_NAME`. Treat as secret.|`my-token`|
 |RUST_LOG|Log configuration. See [https://docs.rs/env_logger/latest/env_logger/](env_logger crate).|`info`|
 
 > [!NOTE]
