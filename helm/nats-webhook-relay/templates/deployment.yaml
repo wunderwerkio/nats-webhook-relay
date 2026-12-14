@@ -69,6 +69,18 @@ spec:
                 secretKeyRef:
                   name: {{ include "nats-webhook-relay.secretName" . }}
                   key: NATS_PASS
+            {{- if .Values.config.webhookHeaderName }}
+            - name: WEBHOOK_HEADER_NAME
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "nats-webhook-relay.fullname" . }}-config
+                  key: WEBHOOK_HEADER_NAME
+            - name: WEBHOOK_HEADER_VALUE
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "nats-webhook-relay.secretName" . }}
+                  key: WEBHOOK_HEADER_VALUE
+            {{- end }}
           resources:
             {{- toYaml .Values.resources | nindent 12 }}
           securityContext:
